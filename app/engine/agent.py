@@ -89,7 +89,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "top_items",
-            "description": "Top selling products by total quantity sold, including all ties at the cutoff.",
+            "description": "Best-selling products ranked by total quantity sold. Use for questions about which product sold the most. Includes all ties at the cutoff.",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -103,7 +103,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "top_customers",
-            "description": "Top customers by number of purchases (checkouts), with purchase count, items bought, and total spent in Nigerian naira (₦). Includes all ties at the cutoff.",
+            "description": "Top buyers ranked by number of purchases (checkouts), with purchase count, items bought, and total spent in Nigerian naira (₦). Use for questions about which customer bought the most or has the most purchases. Includes all ties at the cutoff.",
             "parameters": {
                 "type": "object",
                 "properties": {
