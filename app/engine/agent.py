@@ -145,6 +145,19 @@ def safe_result():
     return {"ok": True, "answer": SAFE_REPLY, "notice": ""}
 
 
+def route_hint(question):
+    lower = str(question or "").lower()
+    customer_words = ("bought", "buyer", "customer", "purchases", "purchased", "spent", "spend")
+    product_words = ("sold", "sell", "selling", "seller", "bestseller", "best seller", "product", "item")
+    about_customers = any(word in lower for word in customer_words)
+    about_products = any(word in lower for word in product_words)
+    if about_customers and not about_products:
+        return "Routing note: this question is about customers; call top_customers."
+    if about_products and not about_customers:
+        return "Routing note: this question is about products; call top_items."
+    return ""
+
+
 def parse_arguments(arguments):
     if isinstance(arguments, dict):
         return arguments
@@ -167,8 +180,10 @@ def run_tool(name, arguments):
 def ask(question):
     if has_blocked_text(question, BLOCKED_INPUT):
         return safe_result()
+    hint = route_hint(question)
+    system_content = prompts.SYSTEM_PROMPT if not hint else prompts.SYSTEM_PROMPT + " " + hint
     messages = [
-        {"role": "system", "content": prompts.SYSTEM_PROMPT},
+        {"role": "system", "content": system_content},
         {"role": "user", "content": question},
     ]
     notices = []
