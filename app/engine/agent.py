@@ -145,15 +145,31 @@ def safe_result():
     return {"ok": True, "answer": SAFE_REPLY, "notice": ""}
 
 
-def route_hint(question):
+def route_category(question):
     lower = str(question or "").lower()
     customer_words = ("bought", "buyer", "customer", "purchases", "purchased", "spent", "spend")
     product_words = ("sold", "sell", "selling", "seller", "bestseller", "best seller", "product", "item")
     about_customers = any(word in lower for word in customer_words)
     about_products = any(word in lower for word in product_words)
     if about_customers and not about_products:
-        return "Routing note: this question is about customers; call top_customers."
+        return "customers"
     if about_products and not about_customers:
+        return "products"
+    return ""
+
+
+def tools_for(category):
+    if category == "customers":
+        return [tool for tool in TOOLS if tool["function"]["name"] != "top_items"]
+    if category == "products":
+        return [tool for tool in TOOLS if tool["function"]["name"] != "top_customers"]
+    return TOOLS
+
+
+def route_hint(category):
+    if category == "customers":
+        return "Routing note: this question is about customers; call top_customers."
+    if category == "products":
         return "Routing note: this question is about products; call top_items."
     return ""
 
@@ -180,7 +196,9 @@ def run_tool(name, arguments):
 def ask(question):
     if has_blocked_text(question, BLOCKED_INPUT):
         return safe_result()
-    hint = route_hint(question)
+    category = route_category(question)
+    hint = route_hint(category)
+    available_tools = tools_for(category)
     system_content = prompts.SYSTEM_PROMPT if not hint else prompts.SYSTEM_PROMPT + " " + hint
     messages = [
         {"role": "system", "content": system_content},
@@ -189,7 +207,7 @@ def ask(question):
     notices = []
     for _ in range(5):
         try:
-            reply = chat(messages, TOOLS)
+            reply = chat(messages, available_tools)
         except Exception:
             return {"ok": False, "answer": "Assistant is offline", "notice": ""}
         tool_calls = reply.get("tool_calls") or []
