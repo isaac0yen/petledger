@@ -28,6 +28,39 @@ def top_items(n=5):
         conn.close()
 
 
+def top_customers(n=5):
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        raise ValueError("n must be a whole number")
+    if n < 1:
+        raise ValueError("n must be at least 1")
+    n = min(n, 20)
+    conn = connect()
+    try:
+        rows = conn.execute(
+            "SELECT pu.username AS customer, COUNT(DISTINCT pu.created_at) AS purchases, "
+            "SUM(pu.quantity) AS items, SUM(pu.quantity * pu.price) AS total_spent "
+            "FROM purchases pu GROUP BY pu.username "
+            "ORDER BY purchases DESC, items DESC, total_spent DESC, customer ASC"
+        ).fetchall()
+        if not rows:
+            return []
+        cutoff = rows[min(n, len(rows)) - 1]["purchases"]
+        return [
+            {
+                "customer": row["customer"],
+                "purchases": int(row["purchases"]),
+                "items": int(row["items"]),
+                "total_spent": round(float(row["total_spent"]), 2),
+            }
+            for row in rows
+            if row["purchases"] >= cutoff
+        ]
+    finally:
+        conn.close()
+
+
 def total_sales(item=None):
     conn = connect()
     try:

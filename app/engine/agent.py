@@ -3,7 +3,7 @@ import json
 from app.engine import prompts, tools
 from app.engine.llm import chat
 
-SAFE_REPLY = "I'm the PetLedger shop assistant. I can help with top items, total sales, or sales for one product."
+SAFE_REPLY = "I'm the PetLedger shop assistant. I can help with top items, top customers, total sales, or sales for one product."
 BLOCKED_INPUT = (
     "base model",
     "your model",
@@ -102,6 +102,20 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "top_customers",
+            "description": "Top customers by number of purchases (checkouts), with purchase count, items bought, and total spent in Nigerian naira (₦). Includes all ties at the cutoff.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "n": {"type": "integer", "description": "Number of customers to return, 1 to 20."},
+                },
+                "required": ["n"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "total_sales",
             "description": "Total sales value in Nigerian naira (₦). Pass an exact product name for one item, or leave item empty for all items.",
             "parameters": {
@@ -116,6 +130,7 @@ TOOLS = [
 
 TOOL_FUNCTIONS = {
     "top_items": tools.top_items,
+    "top_customers": tools.top_customers,
     "total_sales": tools.total_sales,
 }
 TOOL_ERROR_NOTICE = "Some shop data could not be loaded, so this answer may be incomplete."
