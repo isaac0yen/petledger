@@ -14,10 +14,16 @@ def top_items(n=5):
         rows = conn.execute(
             "SELECT p.name AS name, SUM(pu.quantity) AS quantity "
             "FROM purchases pu JOIN products p ON p.id = pu.product_id "
-            "GROUP BY p.id, p.name ORDER BY quantity DESC, p.name ASC LIMIT ?",
-            (n,),
+            "GROUP BY p.id, p.name ORDER BY quantity DESC, p.name ASC"
         ).fetchall()
-        return [{"name": row["name"], "quantity": int(row["quantity"])} for row in rows]
+        if not rows:
+            return []
+        cutoff = rows[min(n, len(rows)) - 1]["quantity"]
+        return [
+            {"name": row["name"], "quantity": int(row["quantity"])}
+            for row in rows
+            if row["quantity"] >= cutoff
+        ]
     finally:
         conn.close()
 

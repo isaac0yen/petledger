@@ -8,7 +8,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "top_items",
-            "description": "Top selling products by total quantity sold.",
+            "description": "Top selling products by total quantity sold, including all ties at the cutoff.",
             "parameters": {
                 "type": "object",
                 "properties": {
