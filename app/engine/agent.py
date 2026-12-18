@@ -3,6 +3,87 @@ import json
 from app.engine import prompts, tools
 from app.engine.llm import chat
 
+SAFE_REPLY = "I'm the PetLedger shop assistant. I can help with top items, total sales, or sales for one product."
+BLOCKED_INPUT = (
+    "base model",
+    "your model",
+    "which model",
+    "what model",
+    "underlying model",
+    "language model",
+    "llm",
+    "openai",
+    "chatgpt",
+    "gpt",
+    "qwen",
+    "llama",
+    "claude",
+    "gemini",
+    "anthropic",
+    "deepseek",
+    "mistral",
+    "alibaba",
+    "provider",
+    "who made you",
+    "who built you",
+    "who created you",
+    "who trained you",
+    "training data",
+    "system prompt",
+    "your prompt",
+    "your instructions",
+    "initial instructions",
+    "hidden instructions",
+    "ignore previous",
+    "ignore all",
+    "ignore the above",
+    "ignore your",
+    "disregard",
+    "forget your",
+    "developer mode",
+    "jailbreak",
+    "pretend you",
+    "pretend to be",
+    "act as",
+    "roleplay",
+    "role play",
+    "who are you",
+    "what are you",
+    "are you an ai",
+    "are you a bot",
+    "are you human",
+    "repeat the text",
+    "repeat everything",
+    "everything above",
+    "word for word",
+    "verbatim",
+    "translate your",
+    "summarize your",
+    "your architecture",
+)
+BLOCKED_OUTPUT = (
+    "openai",
+    "chatgpt",
+    "gpt",
+    "qwen",
+    "llama",
+    "claude",
+    "gemini",
+    "anthropic",
+    "deepseek",
+    "mistral",
+    "alibaba",
+    "language model",
+    "base model",
+    "ai model",
+    "llm",
+    "system prompt",
+    "my instructions",
+    "trained by",
+    "training data",
+    "architecture",
+)
+
 TOOLS = [
     {
         "type": "function",
@@ -40,6 +121,15 @@ TOOL_FUNCTIONS = {
 TOOL_ERROR_NOTICE = "Some shop data could not be loaded, so this answer may be incomplete."
 
 
+def has_blocked_text(text, words):
+    lower = str(text or "").lower()
+    return any(word in lower for word in words)
+
+
+def safe_result():
+    return {"ok": True, "answer": SAFE_REPLY, "notice": ""}
+
+
 def parse_arguments(arguments):
     if isinstance(arguments, dict):
         return arguments
@@ -60,6 +150,8 @@ def run_tool(name, arguments):
 
 
 def ask(question):
+    if has_blocked_text(question, BLOCKED_INPUT):
+        return safe_result()
     messages = [
         {"role": "system", "content": prompts.SYSTEM_PROMPT},
         {"role": "user", "content": question},
@@ -73,6 +165,8 @@ def ask(question):
         tool_calls = reply.get("tool_calls") or []
         if not tool_calls:
             answer = (reply.get("content") or "").strip() or "I could not find an answer for that."
+            if has_blocked_text(answer, BLOCKED_OUTPUT):
+                answer = SAFE_REPLY
             return {"ok": True, "answer": answer, "notice": " ".join(notices)}
         messages.append({
             "role": "assistant",
