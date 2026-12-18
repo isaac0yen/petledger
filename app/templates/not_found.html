@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Not found — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/buyer.js" defer></script>{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <img class="icon empty-icon" src="/static/icons/storefront.svg" alt="" width="40" height="40">
+  <h2>Product not found</h2>
+  <p class="muted">That product is not in the shop.</p>
+  <a class="btn btn-primary" href="/">Back to shop</a>
+</div>
+{% endblock %}

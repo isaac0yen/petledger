@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}PetLedger{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/js/common.js" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body data-page="{{ active }}">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="PetLedger home">
+        <img class="icon brand-icon" src="/static/icons/pets.svg" alt="" width="24" height="24">
+        <span>PetLedger</span>
+      </a>
+      {% if active == 'owner' %}
+      <a class="header-link" href="/">Shop</a>
+      {% else %}
+      <a class="header-link" href="/owner">
+        <img class="icon" src="/static/icons/support_agent.svg" alt="" width="20" height="20">
+        <span>Owner</span>
+      </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <main class="page page-{{ active }}">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block nav %}
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="nav-item {% if active == 'shop' %}active{% endif %}" href="/" {% if active == 'shop' %}aria-current="page"{% endif %}>
+      <img class="icon" src="/static/icons/storefront.svg" alt="" width="22" height="22">
+      <span>Shop</span>
+    </a>
+    <a class="nav-item {% if active == 'cart' %}active{% endif %}" href="/cart" {% if active == 'cart' %}aria-current="page"{% endif %}>
+      <span class="nav-icon-wrap">
+        <img class="icon" src="/static/icons/shopping_cart.svg" alt="" width="22" height="22">
+        <span id="cart-badge" class="nav-badge" hidden>0</span>
+      </span>
+      <span>Cart</span>
+    </a>
+    <a class="nav-item {% if active == 'orders' %}active{% endif %}" href="/orders" {% if active == 'orders' %}aria-current="page"{% endif %}>
+      <img class="icon" src="/static/icons/receipt_long.svg" alt="" width="22" height="22">
+      <span>Orders</span>
+    </a>
+    <a class="nav-item {% if active == 'account' %}active{% endif %}" href="/account" {% if active == 'account' %}aria-current="page"{% endif %}>
+      <img class="icon" src="/static/icons/person.svg" alt="" width="22" height="22">
+      <span>Account</span>
+    </a>
+  </nav>
+  {% endblock %}
+</body>
+</html>

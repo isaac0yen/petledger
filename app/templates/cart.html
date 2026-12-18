@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Cart — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/cart.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Cart</h1>
+  <p class="muted">Items saved in this browser.</p>
+</div>
+
+<p id="cart-loading" class="feedback info" role="status">Loading cart...</p>
+
+<div id="cart-empty" class="empty-state" hidden>
+  <img class="icon empty-icon" src="/static/icons/shopping_cart.svg" alt="" width="40" height="40">
+  <h2>Your cart is empty</h2>
+  <p class="muted">Add a few pet favourites from the shop.</p>
+  <a class="btn btn-primary" href="/">Go to shop</a>
+</div>
+
+<section id="cart-content" class="cart-content" hidden>
+  <ul id="cart-items" class="cart-list"></ul>
+  <div class="cart-summary">
+    <div class="summary-row">
+      <span>Total</span>
+      <strong id="cart-total">$0.00</strong>
+    </div>
+    <button id="buy-button" class="btn btn-primary btn-block" type="button">Buy</button>
+    <p id="cart-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Account — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/buyer.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Account</h1>
+  <p class="muted">Saved on this device.</p>
+</div>
+
+<section class="account-card">
+  <p class="account-label">Current username</p>
+  <p id="account-username" class="account-name"></p>
+  <button id="change-username" class="btn btn-secondary btn-block" type="button">Change username</button>
+  <p id="account-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+</section>
+{% endblock %}

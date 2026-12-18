@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Orders — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/buyer.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Orders</h1>
+  <p class="muted">Orders placed with the name saved in this browser.</p>
+</div>
+
+{% if placed %}
+<p class="feedback success" role="status">Order placed. Thank you!</p>
+{% endif %}
+
+{% if orders %}
+<div class="orders-list">
+  {% for order in orders %}
+  <article class="order-card">
+    <header class="order-head">
+      <h2>Order</h2>
+      <time datetime="{{ order.created_at }}">{{ order.display_time }}</time>
+    </header>
+    <ul class="order-items">
+      {% for item in order['items'] %}
+      <li>
+        <span>{{ item.name }} &times; {{ item.quantity }}</span>
+        <span>${{ '%.2f'|format(item.subtotal) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <footer class="order-total">
+      <span>Total</span>
+      <strong>${{ '%.2f'|format(order.total) }}</strong>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <img class="icon empty-icon" src="/static/icons/receipt_long.svg" alt="" width="40" height="40">
+  <h2>No orders yet</h2>
+  <p class="muted">When you place an order, it will appear here.</p>
+  <a class="btn btn-primary" href="/">Start shopping</a>
+</div>
+{% endif %}
+{% endblock %}

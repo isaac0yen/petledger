@@ -1,0 +1,102 @@
+import json
+
+from app.engine import prompts, tools
+from app.engine.llm import chat
+
+TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "top_items",
+            "description": "Top selling products by total quantity sold.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "n": {"type": "integer", "description": "Number of products to return, 1 to 20."},
+                },
+                "required": ["n"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "total_sales",
+            "description": "Total sales value in dollars. Pass an exact product name for one item, or leave item empty for all items.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "item": {"type": "string", "description": "Product name, or empty string for all items."},
+                },
+            },
+        },
+    },
+]
+
+TOOL_FUNCTIONS = {
+    "top_items": tools.top_items,
+    "total_sales": tools.total_sales,
+}
+TOOL_ERROR_NOTICE = "Some shop data could not be loaded, so this answer may be incomplete."
+
+
+def parse_arguments(arguments):
+    if isinstance(arguments, dict):
+        return arguments
+    if isinstance(arguments, str) and arguments.strip():
+        try:
+            parsed = json.loads(arguments)
+            return parsed if isinstance(parsed, dict) else {}
+        except Exception:
+            return {}
+    return {}
+
+
+def run_tool(name, arguments):
+    function = TOOL_FUNCTIONS.get(name)
+    if not function:
+        raise ValueError("unknown tool")
+    return function(**parse_arguments(arguments))
+
+
+def ask(question):
+    messages = [
+        {"role": "system", "content": prompts.SYSTEM_PROMPT},
+        {"role": "user", "content": question},
+    ]
+    notices = []
+    for _ in range(5):
+        try:
+            reply = chat(messages, TOOLS)
+        except Exception:
+            return {"ok": False, "answer": "Assistant is offline", "notice": ""}
+        tool_calls = reply.get("tool_calls") or []
+        if not tool_calls:
+            answer = (reply.get("content") or "").strip() or "I could not find an answer for that."
+            return {"ok": True, "answer": answer, "notice": " ".join(notices)}
+        messages.append({
+            "role": "assistant",
+            "content": reply.get("content") or "",
+            "tool_calls": tool_calls,
+        })
+        for call in tool_calls:
+            name = call.get("name") or ""
+            call_id = call.get("id") or name
+            try:
+                result = run_tool(name, call.get("arguments"))
+                content = json.dumps(result)
+            except Exception as error:
+                content = json.dumps({"error": f"Tool failed: {error}"})
+                if TOOL_ERROR_NOTICE not in notices:
+                    notices.append(TOOL_ERROR_NOTICE)
+            messages.append({
+                "role": "tool",
+                "tool_call_id": call_id,
+                "name": name,
+                "content": content,
+            })
+    return {
+        "ok": True,
+        "answer": "I could not finish that request. Please ask a simpler question.",
+        "notice": " ".join(notices),
+    }

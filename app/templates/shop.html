@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Shop — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/buyer.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Shop</h1>
+  <p class="muted">Food, toys and everyday care for pets.</p>
+</div>
+
+<section class="product-grid" aria-label="Products">
+  {% for product in products %}
+  <a class="product-card" href="/product/{{ product.id }}">
+    <div class="product-thumb">
+      <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+    </div>
+    <div class="product-info">
+      <span class="product-category">{{ product.category }}</span>
+      <h2 class="product-name">{{ product.name }}</h2>
+      <span class="product-price">${{ '%.2f'|format(product.price) }}</span>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/buyer.js" defer></script>{% endblock %}
+{% block content %}
+<a class="back-link" href="/">
+  <img class="icon" src="/static/icons/arrow_back.svg" alt="" width="20" height="20">
+  <span>Back to shop</span>
+</a>
+
+<article class="product-detail">
+  <div class="product-detail-media">
+    <img src="{{ product.image_url }}" alt="{{ product.name }}">
+  </div>
+  <div class="product-detail-info">
+    <span class="product-category">{{ product.category }}</span>
+    <h1>{{ product.name }}</h1>
+    <p class="price-large">${{ '%.2f'|format(product.price) }}</p>
+    <p class="product-description">{{ product.description }}</p>
+    <button id="add-to-cart" class="btn btn-primary btn-block" type="button" data-id="{{ product.id }}">
+      <img class="icon" src="/static/icons/add.svg" alt="" width="20" height="20">
+      <span>Add to cart</span>
+    </button>
+    <p id="product-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+    <p class="photo-credit">
+      <a href="{{ product.image_credit_url }}" target="_blank" rel="noopener noreferrer">{{ product.image_credit }}</a>
+    </p>
+  </div>
+</article>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Welcome — PetLedger{% endblock %}
+{% block scripts %}<script src="/static/js/gate.js" defer></script>{% endblock %}
+{% block nav %}{% endblock %}
+{% block content %}
+<section class="gate-box">
+  <img class="gate-icon" src="/static/icons/pets.svg" alt="" width="40" height="40">
+  <h1>Welcome to PetLedger</h1>
+  <p class="muted">Enter your name to start shopping.</p>
+  <form id="gate-form" class="gate-form" novalidate>
+    <label class="sr-only" for="username">Your name</label>
+    <input id="username" class="input" name="username" type="text" maxlength="40" autocomplete="nickname" placeholder="Your name" required>
+    <button id="gate-continue" class="btn btn-primary btn-block" type="submit">Continue</button>
+    <p id="gate-feedback" class="feedback" role="status" aria-live="polite" hidden></p>
+  </form>
+</section>
+{% endblock %}
