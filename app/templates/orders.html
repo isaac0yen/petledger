@@ -23,13 +23,13 @@
       {% for item in order['items'] %}
       <li>
         <span>{{ item.name }} &times; {{ item.quantity }}</span>
-        <span>${{ '%.2f'|format(item.subtotal) }}</span>
+        <span>{{ item.subtotal|naira }}</span>
       </li>
       {% endfor %}
     </ul>
     <footer class="order-total">
       <span>Total</span>
-      <strong>${{ '%.2f'|format(order.total) }}</strong>
+      <strong>{{ order.total|naira }}</strong>
     </footer>
   </article>
   {% endfor %}

@@ -22,7 +22,7 @@ TOOLS = [
         "type": "function",
         "function": {
             "name": "total_sales",
-            "description": "Total sales value in dollars. Pass an exact product name for one item, or leave item empty for all items.",
+            "description": "Total sales value in Nigerian naira (₦). Pass an exact product name for one item, or leave item empty for all items.",
             "parameters": {
                 "type": "object",
                 "properties": {

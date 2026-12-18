@@ -78,7 +78,10 @@ function hideFeedback(element) {
 }
 
 function money(value) {
-  return '$' + Number(value).toFixed(2);
+  return '₦' + Number(value).toLocaleString('en-NG', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 document.addEventListener('DOMContentLoaded', updateCartBadge);

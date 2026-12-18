@@ -15,6 +15,17 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
+def format_naira(value):
+    try:
+        amount = float(value)
+    except (TypeError, ValueError):
+        amount = 0.0
+    return f"₦{amount:,.2f}"
+
+
+templates.env.filters["naira"] = format_naira
+
+
 def current_user(request):
     return unquote(request.cookies.get("petledger_user") or "").strip()[:40]
 
